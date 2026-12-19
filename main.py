@@ -1,5 +1,5 @@
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from typing import Literal
 from schemas import CreatePrompt, EditPrompt, PublicPrompt
 
@@ -69,6 +69,15 @@ def create_app(prompts: dict[int, dict]) -> FastAPI:
         prompts[id].update(updates)
 
         return prompts[id]
+    
+    @app.delete("/v1/prompts/{id}", status_code=204)
+    async def delete_prompt(id: int):
+        if id not in prompts:
+            raise HTTPException(status_code=404, detail="Prompt not found")
+
+        del prompts[id]
+
+        return Response(status_code=204)
     
 
     return app
