@@ -1,5 +1,6 @@
-from fastapi import FastAPI, HTTPException
 
+from fastapi import FastAPI, HTTPException, Query
+from typing import Literal
 from schemas import CreatePrompt, EditPrompt, PublicPrompt
 
 
@@ -16,6 +17,25 @@ def create_app(prompts: dict[int, dict]) -> FastAPI:
             )
 
         return prompts[id]
+    
+    @app.get("/v1/prompts", response_model=list[PublicPrompt])
+    async def get_prompts(
+        kind: Literal["title", "body"] | None = None,
+        limit: int = Query(default=10, ge=1, le=20)
+    ):
+        filtered_prompts = [
+            prompt
+            for prompt in prompts.values()
+            if kind is None or prompt["kind"] == kind
+        ]
+        
+        sorted_prompts = sorted(
+            filtered_prompts,
+            key=lambda prompt: prompt["id"],
+            reverse=True
+        )
+        
+        return sorted_prompts[:limit]
 
     # Register the five routes here. Keep all changes in memory.
     return app
