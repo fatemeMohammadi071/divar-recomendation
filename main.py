@@ -52,6 +52,24 @@ def create_app(prompts: dict[int, dict]) -> FastAPI:
         prompts[new_id] = new_prompt
 
         return new_prompt
+    
+    @app.patch(
+        "/v1/prompts/{id}",
+        response_model=PublicPrompt
+    )
+    async def edit_prompt(id: int, prompt: EditPrompt):
+        if id not in prompts:
+            raise HTTPException(
+                status_code=404,
+                detail="Prompt not found"
+            )
+
+        updates = prompt.model_dump(exclude_unset=True)
+
+        prompts[id].update(updates)
+
+        return prompts[id]
+    
 
     return app
 
