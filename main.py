@@ -18,6 +18,7 @@ def create_app(prompts: dict[int, dict]) -> FastAPI:
 
         return prompts[id]
     
+    
     @app.get("/v1/prompts", response_model=list[PublicPrompt])
     async def get_prompts(
         kind: Literal["title", "body"] | None = None,
@@ -36,6 +37,23 @@ def create_app(prompts: dict[int, dict]) -> FastAPI:
         )
         
         return sorted_prompts[:limit]
+    
+    @app.post(
+        "/v1/prompts",
+        response_model=PublicPrompt,
+        status_code=201
+    )
+    async def create_prompt(prompt: CreatePrompt):
+        new_id = max(prompts.keys(), default=0) + 1
+
+        new_prompt = prompt.model_dump()
+        new_prompt["id"] = new_id
+
+        prompts[new_id] = new_prompt
+
+        return new_prompt
+
+    return app
 
     # Register the five routes here. Keep all changes in memory.
     return app
